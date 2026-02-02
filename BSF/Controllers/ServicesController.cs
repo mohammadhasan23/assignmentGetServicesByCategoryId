@@ -51,6 +51,15 @@ namespace BSF.Controllers
             return Ok(response);
         }
 
+
+        [Authorize(Roles = "User")]
+        [HttpPost("GetServicesByCategoryId")]
+        public async Task<IActionResult> GetServicesByCategoryId(int categoryId, [FromBody] PaginationRequest request)
+        {
+            var response = await _servicesService.GetServicesByCategoryId(categoryId, request);
+            return Ok(response);
+        }
+
         [Authorize(Roles = "Admin")]
         [HttpPost("GetAllServices")]
         public async Task<IActionResult> GetAllServices([FromBody] GetServicesRequest request)

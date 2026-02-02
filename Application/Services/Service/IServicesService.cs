@@ -5,6 +5,7 @@ namespace Application.Services.Service
 {
     public interface IServicesService
     {
+        Task<PaginationResponse<GetServicesByCategoryIdRequest>>GetServicesByCategoryId(int categoryId, PaginationRequest request);
         Task<PaginationResponse<GetServicesResponse>> GetMyServices(PaginationRequest request);
         Task<PaginationResponse<GetServicesResponse>> GetAllServices(GetServicesRequest request);
         Task CreateService(SaveServiceRequest request);

@@ -3,26 +3,31 @@ using Application.Managers.Chat;
 using Application.Repositories;
 using Application.Services.ChatService.DTOs;
 using Application.Services.CurrentUserService;
+using Application.Services.NotificationService;
+using Application.Services.NotificationService.DTOs;
 using Domain.Entittes;
 using Microsoft.AspNetCore.SignalR;
 using Microsoft.EntityFrameworkCore;
+using static System.Runtime.InteropServices.JavaScript.JSType;
 
 namespace Application.Services.ChatService
 {
     public class ChatService : IChatService
     {
+        private readonly INotificationService _notificationService;
         private readonly IGenericRepository<Chat> _chatRepo;
         private readonly IGenericRepository<ChatMessage> _chatMessageRepo;
         private readonly ICurrentUserService _currentUserService;
         private readonly IChatConnectionManager _chatConnectionManager;
         private readonly IHubContext<ChatHub> _chatHubContext;
-        public ChatService(IGenericRepository<Chat> chatRepo, IGenericRepository<ChatMessage> chatMessageRepo, ICurrentUserService currentUserService, IHubContext<ChatHub> chatHubContext, IChatConnectionManager chatConnectionManager)
+        public ChatService(IGenericRepository<Chat> chatRepo, IGenericRepository<ChatMessage> chatMessageRepo, ICurrentUserService currentUserService, IHubContext<ChatHub> chatHubContext, IChatConnectionManager chatConnectionManager, INotificationService notificationService)
         {
             _chatRepo = chatRepo;
             _chatMessageRepo = chatMessageRepo;
             _currentUserService = currentUserService;
             _chatHubContext = chatHubContext;
             _chatConnectionManager = chatConnectionManager;
+            _notificationService = notificationService;
         }
 
         public async Task SendChatMessage(SendChatMessageRequest request)
@@ -69,6 +74,21 @@ namespace Application.Services.ChatService
 
             await _chatMessageRepo.InsertAsync(message);
             await _chatMessageRepo.SaveChangesAsync();
+
+
+            var senderName = _currentUserService.Name;
+
+            await _notificationService.SendNotification(new CreateNotificationRequest
+            {
+                UserId = message.ReciverId,
+                Title = "New Message",
+                Message = $"I received a new message from {senderName}",
+                Data = new Dictionary<string, string>
+                {
+                  { "SenderId", userId.ToString() }
+                }
+            });
+
         }
 
         public async Task<List<GetChatResponse>> GetUserChats()

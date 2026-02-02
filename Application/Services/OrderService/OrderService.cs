@@ -217,6 +217,17 @@ namespace Application.Services.OrderService
 
             _orderRepo.Update(order);
             await _orderRepo.SaveChangesAsync();
+
+            await _notificationService.SendNotification(new CreateNotificationRequest
+            {
+                UserId = order.ClientUser.UserId,
+                Title = "New Update Order Status",
+                Message = $"You have a new Update Order Status {order.Service.Name}.",
+                Data = new Dictionary<string, string>
+                {
+                    { "{Order Name}", order.Service.Name },
+                }
+            });
         }
 
         public async Task DeleteOrder(int orderId)
@@ -230,6 +241,17 @@ namespace Application.Services.OrderService
 
             _orderRepo.Delete(order);
             await _orderRepo.SaveChangesAsync();
+
+            await _notificationService.SendNotification(new CreateNotificationRequest
+            {
+                UserId = order.ServiceProvider.UserId,
+                Title = "Delete Order",
+                Message = $"You have a deleted request status. {order.Service.Name}.",
+                Data = new Dictionary<string, string>
+                {
+                    { "{Order Name}", order.Service.Name },
+                }
+            });
         }
     }
 }

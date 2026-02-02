@@ -112,6 +112,39 @@ namespace Application.Services.Service
             };
         }
 
+
+        public async Task<PaginationResponse<GetServicesByCategoryIdRequest>>
+        GetServicesByCategoryId(int categoryId, PaginationRequest request)
+        {
+            var query = _serviceRepo.GetAll()
+
+                .Where(x =>
+            x.ServiceProvider != null &&
+            x.ServiceProvider.ServiceCategoryId == categoryId)
+                .OrderByDescending(x => x.Name);
+
+            var count = await query.CountAsync();
+
+            var result = await query
+                .Skip((request.PageIndex - 1) * request.PageSize)
+                .Take(request.PageSize)
+                .Select(x => new GetServicesByCategoryIdRequest
+                {
+                    Id = x.Id,
+                    Name = x.Name,
+                    Price = x.Price,
+                    Image = x.Image,
+
+                })
+                .ToListAsync();
+
+            return new PaginationResponse<GetServicesByCategoryIdRequest>
+            {
+                Items = result,
+                Count = count
+            };
+        }
+
         public async Task UpdateService(int id, SaveServiceRequest request)
         {
             var service = await _serviceRepo.GetByIdAsync(id);

@@ -527,7 +527,7 @@ namespace Infrastructre.Migrations
             modelBuilder.Entity("Domain.Entittes.Order", b =>
                 {
                     b.HasOne("Domain.Entittes.ClientUser", "ClientUser")
-                        .WithMany()
+                        .WithMany("Orders")
                         .HasForeignKey("ClientUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -539,7 +539,7 @@ namespace Infrastructre.Migrations
                         .IsRequired();
 
                     b.HasOne("Domain.Entittes.ServiceProvider", "ServiceProvider")
-                        .WithMany()
+                        .WithMany("Orders")
                         .HasForeignKey("ServiceProviderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -565,7 +565,7 @@ namespace Infrastructre.Migrations
             modelBuilder.Entity("Domain.Entittes.Service", b =>
                 {
                     b.HasOne("Domain.Entittes.ServiceProvider", "ServiceProvider")
-                        .WithMany()
+                        .WithMany("Services")
                         .HasForeignKey("ServiceProviderId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
@@ -608,9 +608,21 @@ namespace Infrastructre.Migrations
                     b.Navigation("ChatMessages");
                 });
 
+            modelBuilder.Entity("Domain.Entittes.ClientUser", b =>
+                {
+                    b.Navigation("Orders");
+                });
+
             modelBuilder.Entity("Domain.Entittes.Role", b =>
                 {
                     b.Navigation("Users");
+                });
+
+            modelBuilder.Entity("Domain.Entittes.ServiceProvider", b =>
+                {
+                    b.Navigation("Orders");
+
+                    b.Navigation("Services");
                 });
 #pragma warning restore 612, 618
         }
